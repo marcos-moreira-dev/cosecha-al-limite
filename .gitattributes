@@ -1,0 +1,10 @@
+# Texto normalizado a LF en el repositorio, independiente de core.autocrlf en Windows.
+* text=auto eol=lf
+
+# Recursos binarios: Git no debe intentar convertir sus saltos de línea.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
