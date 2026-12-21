@@ -37,12 +37,12 @@ class PartidaTest {
         UUID primera = UUID.randomUUID();
         UUID segunda = UUID.randomUUID();
 
-        List<EventoJuego> eventos1 = partida.registrarCosecha(new ResultadoCosecha(true, primera, 10, 10));
+        List<EventoJuego> eventos1 = partida.registrarCosecha(new ResultadoCosecha(true, primera, 10));
         assertEquals(1, eventos1.size());
         assertEquals(new EventoJuego.ManzanaCosechada(primera, 10, 10), eventos1.get(0));
         assertEquals(EstadoPartida.EN_CURSO, partida.estado());
 
-        List<EventoJuego> eventos2 = partida.registrarCosecha(new ResultadoCosecha(true, segunda, 10, 20));
+        List<EventoJuego> eventos2 = partida.registrarCosecha(new ResultadoCosecha(true, segunda, 10));
         assertEquals(2, eventos2.size());
         assertEquals(new EventoJuego.ManzanaCosechada(segunda, 10, 20), eventos2.get(0));
         EventoJuego.PartidaTerminada fin = assertInstanceOf(EventoJuego.PartidaTerminada.class, eventos2.get(1));
@@ -59,14 +59,14 @@ class PartidaTest {
     void cosechaRechazadaOEnPartidaTerminadaNoAlteraNada() {
         Partida partida = new Partida(reglas(10, 5, 120_000L));
         List<EventoJuego> rechazada = partida.registrarCosecha(
-                new ResultadoCosecha(false, UUID.randomUUID(), 0, 0));
+                new ResultadoCosecha(false, UUID.randomUUID(), 0));
         assertTrue(rechazada.isEmpty());
         assertEquals(0, partida.puntajeTotal());
 
-        partida.registrarCosecha(new ResultadoCosecha(true, UUID.randomUUID(), 10, 10));
+        partida.registrarCosecha(new ResultadoCosecha(true, UUID.randomUUID(), 10));
         assertEquals(EstadoPartida.GANADA, partida.estado());
         List<EventoJuego> posterior = partida.registrarCosecha(
-                new ResultadoCosecha(true, UUID.randomUUID(), 10, 20));
+                new ResultadoCosecha(true, UUID.randomUUID(), 10));
         assertTrue(posterior.isEmpty(), "una partida ganada es terminal");
         assertEquals(10, partida.puntajeTotal());
     }
@@ -122,7 +122,7 @@ class PartidaTest {
         partida.reanudar();
         assertEquals(EstadoPartida.EN_CURSO, partida.estado());
 
-        partida.registrarCosecha(new ResultadoCosecha(true, UUID.randomUUID(), 500, 500));
+        partida.registrarCosecha(new ResultadoCosecha(true, UUID.randomUUID(), 500));
         assertEquals(EstadoPartida.GANADA, partida.estado());
         partida.pausar();
         assertEquals(EstadoPartida.GANADA, partida.estado(), "una partida terminada no puede pausarse");

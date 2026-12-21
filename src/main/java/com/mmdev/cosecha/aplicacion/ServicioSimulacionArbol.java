@@ -257,7 +257,7 @@ public final class ServicioSimulacionArbol {
             return List.of();
         }
 
-        ResultadoCosecha resultado = manzana.intentarCosechar(partida.puntajeTotal());
+        ResultadoCosecha resultado = manzana.intentarCosechar();
         if (!resultado.cosechada()) {
             return List.of();
         }

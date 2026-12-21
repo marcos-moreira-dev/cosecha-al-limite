@@ -9,7 +9,7 @@ import com.mmdev.cosecha.dominio.Manzana;
 import com.mmdev.cosecha.dominio.ReglasPartida;
 import com.mmdev.cosecha.infraestructura.CargadorRecursosFX;
 import com.mmdev.cosecha.infraestructura.PreferenciasCliente;
-import com.mmdev.cosecha.infraestructura.RelojMonotonico;
+import com.mmdev.cosecha.infraestructura.RelojDePartida;
 import com.mmdev.cosecha.infraestructura.RepositorioPreferencias;
 import com.mmdev.cosecha.infraestructura.ReproductorAudioFX;
 import com.mmdev.cosecha.presentacion.ui.BotonJuego;
@@ -38,11 +38,11 @@ import java.util.UUID;
  * la victoria, la derrota y el tiempo pertenecen al dominio y a aplicación.
  */
 public final class ControladorJuegoFX {
-    private static final String VERSION_APLICACION = "1.0.0";
+    private static final String VERSION_APLICACION = "1.0.1";
 
     private final EscenaPrincipalView vista;
     private final FabricaPartida fabrica = new FabricaPartida();
-    private final RelojMonotonico reloj = new RelojMonotonico();
+    private final RelojDePartida reloj = new RelojDePartida();
     private final RepositorioPreferencias repoPrefs = new RepositorioPreferencias();
     private final CargadorRecursosFX recursos;
     private final ReproductorAudioFX audio;
@@ -56,10 +56,6 @@ public final class ControladorJuegoFX {
     private final Map<UUID, Long> aparicionMs = new HashMap<>();
     private long ultimoSpawnMs = 0L;
     private long ultimoFrameNs = 0L;
-
-    // Desplazamiento del reloj de juego para que una pausa no consuma tiempo de partida.
-    private long pausaIniciadaMs = 0L;
-    private long tiempoPausadoTotalMs = 0L;
 
     private boolean partidaActiva = false;
     private boolean primeraPartida = true;
@@ -160,13 +156,9 @@ public final class ControladorJuegoFX {
         });
     }
 
-    /** Reloj de juego en milisegundos: tiempo monotónico menos los intervalos en pausa. */
+    /** Tiempo de juego en milisegundos, gobernado por el reloj de partida. */
     private long ahoraJuegoMs() {
-        long base = reloj.transcurridoMs();
-        if (simulacion != null && simulacion.estadoPartida() == EstadoPartida.PAUSADA && pausaIniciadaMs > 0L) {
-            return Math.max(0L, pausaIniciadaMs - tiempoPausadoTotalMs);
-        }
-        return Math.max(0L, base - tiempoPausadoTotalMs);
+        return reloj.transcurridoMs();
     }
 
     /** CU-01 · Iniciar una partida limpia con el snapshot de reglas para la próxima partida. */
@@ -179,8 +171,7 @@ public final class ControladorJuegoFX {
 
         this.simulacion = fabrica.crear(reglasProximaPartida);
         this.aparicionMs.clear();
-        this.tiempoPausadoTotalMs = 0L;
-        this.pausaIniciadaMs = 0L;
+        this.reloj.iniciar();
         this.ultimoSpawnMs = ahoraJuegoMs();
         this.partidaActiva = true;
         this.ayudaAbierta = false;
@@ -235,7 +226,7 @@ public final class ControladorJuegoFX {
     /** CU-06 · Pausar: se congela el reloj de juego, no el reloj monotónico real. */
     private void pausarJuego() {
         if (simulacion == null || simulacion.estadoPartida() != EstadoPartida.EN_CURSO) return;
-        pausaIniciadaMs = reloj.transcurridoMs();
+        reloj.pausar();
         simulacion.pausar();
         audio.setPausado(true);
         vista.hud().setPausada(true);
@@ -254,11 +245,8 @@ public final class ControladorJuegoFX {
     /** CU-07 · Reanudar: se recupera el tiempo de pausa para que no descuente la partida. */
     private void reanudarJuego() {
         if (simulacion == null || simulacion.estadoPartida() != EstadoPartida.PAUSADA) return;
-        if (pausaIniciadaMs > 0L) {
-            tiempoPausadoTotalMs += (reloj.transcurridoMs() - pausaIniciadaMs);
-            pausaIniciadaMs = 0L;
-        }
         simulacion.reanudar();
+        reloj.reanudar();
         audio.setPausado(false);
         vista.hud().setPausada(false);
         vista.menuBarra().setPausada(false);
@@ -271,7 +259,7 @@ public final class ControladorJuegoFX {
         ayudaAbierta = true;
         pausadaAntesDeAyuda = (simulacion != null && simulacion.estadoPartida() == EstadoPartida.PAUSADA);
         if (partidaActiva && simulacion != null && simulacion.estadoPartida() == EstadoPartida.EN_CURSO) {
-            pausaIniciadaMs = reloj.transcurridoMs();
+            reloj.pausar();
             simulacion.pausar();
             audio.setPausado(true);
             vista.hud().setPausada(true);
@@ -312,7 +300,7 @@ public final class ControladorJuegoFX {
                 && simulacion != null
                 && simulacion.estadoPartida() == EstadoPartida.EN_CURSO;
         if (pausarTemporalmente) {
-            pausaIniciadaMs = reloj.transcurridoMs();
+            reloj.pausar();
             simulacion.pausar();
             audio.setPausado(true);
         }

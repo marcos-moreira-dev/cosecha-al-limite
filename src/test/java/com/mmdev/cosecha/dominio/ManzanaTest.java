@@ -33,27 +33,24 @@ class ManzanaTest {
         Manzana m = manzanaNormal();
         m.actualizarTiempo(2_000L);
 
-        ResultadoCosecha res = m.intentarCosechar(0);
+        ResultadoCosecha res = m.intentarCosechar();
         assertTrue(res.cosechada());
         assertEquals(Manzana.PUNTOS_MADURA, res.puntosGanados());
-        assertEquals(Manzana.PUNTOS_MADURA, res.puntajeTotal());
         assertEquals(EstadoManzana.COSECHADA, m.estado());
     }
 
     @Test
     void cosecharVerdeDaDosPuntosYSoloUnaVez() {
         Manzana m = manzanaNormal();
-        ResultadoCosecha primera = m.intentarCosechar(30);
+        ResultadoCosecha primera = m.intentarCosechar();
 
         assertTrue(primera.cosechada());
         assertEquals(Manzana.PUNTOS_VERDE, primera.puntosGanados());
-        assertEquals(32, primera.puntajeTotal());
         assertEquals(EstadoManzana.COSECHADA, m.estado());
 
-        ResultadoCosecha segunda = m.intentarCosechar(32);
+        ResultadoCosecha segunda = m.intentarCosechar();
         assertFalse(segunda.cosechada(), "una manzana ya cosechada no vuelve a dar puntos");
         assertEquals(0, segunda.puntosGanados());
-        assertEquals(32, segunda.puntajeTotal());
     }
 
     @Test
@@ -65,16 +62,15 @@ class ManzanaTest {
         m.actualizarTiempo(6_000L);
         assertEquals(EstadoManzana.CAIDA, m.estado());
 
-        ResultadoCosecha res = m.intentarCosechar(10);
+        ResultadoCosecha res = m.intentarCosechar();
         assertFalse(res.cosechada());
         assertEquals(0, res.puntosGanados());
-        assertEquals(10, res.puntajeTotal());
     }
 
     @Test
     void estadosTerminalesNoCambianConElTiempoNiConLluvia() {
         Manzana cosechada = manzanaNormal();
-        cosechada.intentarCosechar(0);
+        cosechada.intentarCosechar();
         long caidaTrasCosecha = cosechada.instanteCaidaMs();
         cosechada.actualizarTiempo(100_000L);
         cosechada.acelerarCaida(5_000L);
@@ -133,15 +129,16 @@ class ManzanaTest {
     }
 
     @Test
-    void rechazaPuntajeNegativoTiempoNegativoYResultadoInconsistente() {
+    void rechazaTiempoNegativoYResultadoInconsistente() {
         Manzana m = manzanaNormal();
         assertThrows(IllegalArgumentException.class, () -> m.actualizarTiempo(-10L));
-        assertThrows(IllegalArgumentException.class, () -> m.intentarCosechar(-1));
         assertThrows(IllegalArgumentException.class,
-                () -> new ResultadoCosecha(false, UUID.randomUUID(), 5, 5));
+                () -> new ResultadoCosecha(false, UUID.randomUUID(), 5));
         assertThrows(IllegalArgumentException.class,
-                () -> new ResultadoCosecha(true, UUID.randomUUID(), -1, 0));
+                () -> new ResultadoCosecha(true, UUID.randomUUID(), -1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ResultadoCosecha(true, UUID.randomUUID(), 0));
         assertThrows(NullPointerException.class,
-                () -> new ResultadoCosecha(true, null, 2, 2));
+                () -> new ResultadoCosecha(true, null, 2));
     }
 }

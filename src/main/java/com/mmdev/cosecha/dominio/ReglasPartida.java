@@ -1,12 +1,12 @@
 package com.mmdev.cosecha.dominio;
 
 /**
- * Snapshot inmutable de todas las reglas que gobiernan una partida.
+ * Snapshot inmutable de los parámetros cuantitativos configurables de una partida.
  *
  * <p>Se valida al construir y no cambia mientras la partida está en curso:
  * cualquier edición en Configuración se convierte en un snapshot nuevo para la
  * siguiente partida. Los valores por defecto son la especificación de dominio
- * v1.0.0 de Cosecha al Límite.</p>
+ * v1.0.1 de Cosecha al Límite.</p>
  *
  * @param puntosParaGanar puntaje que debe alcanzar el jugador para ganar
  * @param maxCaidasPermitidas número de manzanas que pueden caer antes de perder
@@ -49,8 +49,8 @@ public record ReglasPartida(
     }
 
     /**
-     * Reglas oficiales de la versión 1.0.0.
-     * Ver docs/dominio/DOMINIO.md (RGL-01 a RGL-08) antes de modificarlas.
+     * Reglas oficiales de la versión 1.0.1.
+     * Ver docs/dominio/DOMINIO.md (RGL-01 a RGL-12) antes de modificarlas.
      */
     public static ReglasPartida normal() {
         return new ReglasPartida(

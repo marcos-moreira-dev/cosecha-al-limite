@@ -3,6 +3,7 @@
 
 # Recursos binarios: Git no debe intentar convertir sus saltos de línea.
 *.pdf binary
+*.ico binary
 *.png binary
 *.jpg binary
 *.mp3 binary

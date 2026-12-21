@@ -41,16 +41,17 @@ public final class Partida {
     /**
      * CU-03 · Registrar una cosecha exitosa.
      * Precondición: la partida está EN_CURSO y la manzana ya fue marcada como
-     * COSECHADA por {@link Manzana#intentarCosechar(int)}.
-     * Postcondición: el puntaje se actualiza y, si alcanza la meta, la partida
-     * pasa a GANADA y se añade EVT-06.
+     * COSECHADA por {@link Manzana#intentarCosechar()}.
+     * Postcondición: Partida suma los puntos a su propio total y, si alcanza la
+     * meta, pasa a GANADA y añade EVT-06. El resultado de la manzana nunca
+     * informa un total acumulado.
      */
     public List<EventoJuego> registrarCosecha(ResultadoCosecha resultado) {
         Objects.requireNonNull(resultado, "resultado de cosecha requerido");
         if (estado != EstadoPartida.EN_CURSO || !resultado.cosechada()) {
             return List.of();
         }
-        puntajeTotal = resultado.puntajeTotal();
+        puntajeTotal += resultado.puntosGanados();
         List<EventoJuego> eventos = new ArrayList<>();
         eventos.add(new EventoJuego.ManzanaCosechada(
                 resultado.idManzana(), resultado.puntosGanados(), puntajeTotal));

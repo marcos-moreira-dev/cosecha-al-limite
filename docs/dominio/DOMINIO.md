@@ -3,12 +3,12 @@
 | Metadato | Valor |
 |---|---|
 | **Dominio** | Cosecha al Límite: juego lúdico de reflejos y cosecha |
-| **Versión del dominio** | **1.0.0** |
+| **Versión del dominio** | **1.0.1** |
 | **Fecha de vigencia** | 2026-12-20 |
 | **Estado** | Vigente y aprobada por Marcos (MMDevCo) |
-| **Implementado por** | Cosecha al Límite `1.0.0` |
+| **Implementado por** | Cosecha al Límite `1.0.1` |
 | **Fuente de verdad** | Este archivo Markdown versionado |
-| **Derivado para humanos** | `DOMINIO-v1.0.0.pdf` (generado desde este documento) |
+| **Derivado para humanos** | `DOMINIO-v1.0.1.pdf` (generado desde este documento) |
 
 > **Gobernanza.** Este documento describe el significado del juego: qué existe, qué reglas nunca se rompen y qué hechos ocurren. Ningún cambio de código, interfaz o documentación auxiliar puede alterar silenciosamente estas reglas. Todo cambio semántico requiere decisión explícita de Marcos y se registra en `CHANGELOG-DOMINIO.md`.
 
@@ -16,7 +16,7 @@
 
 Cosecha al Límite es un juego pequeño, estático y de reflejos: aparecen manzanas verdes en un árbol, maduran y caen. El jugador decide entre cosecharlas pronto por pocos puntos o esperar a que maduren por muchos más, asumiendo el riesgo de que caigan. El juego es además un proyecto educativo para estudiar una arquitectura por capas, reglas de dominio explícitas, eventos, pruebas y decisiones de diseño justificadas.
 
-**Dentro de alcance (v1.0.0):** una única partida de dificultad estática; manzanas verdes y maduras; puntaje; clima aleatorio con lluvia que acelera la caída; pausa; derrota por descuidos o tiempo; ayuda y configuración de reglas para la siguiente partida.
+**Dentro de alcance (v1.0.x):** una única partida de dificultad estática; manzanas verdes y maduras; puntaje; clima aleatorio con lluvia que acelera la caída; pausa; derrota por descuidos o tiempo; ayuda y configuración de reglas para la siguiente partida.
 
 **Fuera de alcance:** niveles, dificultad creciente, otros tipos de fruta o bonificaciones, récords o historial persistente, cuentas, multijugador, red, bases de datos, facturación y cualquier mecánica que añada casos de uso no justificados.
 
@@ -62,7 +62,7 @@ Existe un solo contexto delimitado, **Juego de cosecha**. Su modelo se organiza 
 
 ### 4.1 Reglas oficiales
 
-| ID | Regla | Valor v1.0.0 |
+| ID | Regla | Valor v1.0.1 |
 |---|---|---:|
 | **RGL-01** | Puntos por cosechar una manzana verde | +2 |
 | **RGL-02** | Puntos por cosechar una manzana madura | +10 |
@@ -185,7 +185,7 @@ Los casos de uso de aplicación se numeran **CU-01 … CU-07** y se citan en los
 ### CU-06 / CU-07 · Pausar y reanudar
 
 - Pausar solo tiene efecto desde `EN_CURSO`; reanudar solo desde `PAUSADA`.
-- Mientras está pausada, la aplicación no avanza la simulación, no genera manzanas, no cosecha y no cambia el clima. La presentación congela el reloj de juego para que la pausa no consuma el tiempo máximo.
+- Mientras está pausada, la aplicación no avanza la simulación, no genera manzanas, no cosecha y no cambia el clima. El reloj de partida, en la capa de tiempo de juego, excluye los intervalos en pausa para que el tiempo máximo no se consuma durante ellas.
 - La pausa no altera puntaje, caídas, clima, reglas ni tiempos internos de las manzanas.
 
 ## 8. Eventos de dominio
@@ -211,13 +211,13 @@ Los eventos son valores inmutables. La presentación los consume; no puede modif
 | CU-02…07, lluvia y cola de vencimientos | `ServicioSimulacionArbol` | `ServicioSimulacionArbolTest` |
 | Apoyo a la experiencia del jugador | Vistas y CSS | Verificación manual descrita en Onboarding |
 
-La suite se ejecuta con `mvn test` sin arrancar JavaFX. Al cierre de v1.0.0 suma **44 pruebas**.
+La suite se ejecuta con `mvn test` sin arrancar JavaFX. Al cierre de v1.0.1 suma **52 pruebas**.
 
 ## 10. Decisiones de diseño del dominio
 
 - **Sin JavaFX:** el dominio solo usa Java estándar. El tiempo entra como `long ahoraMs`; nunca se consulta `System.nanoTime()` ni se importa `javafx.*` dentro del dominio.
 - **Sin azar dentro del dominio:** `Partida` no conoce `Random`. La aplicación inyecta la tirada y llama a `cambiarClima`; así las pruebas son deterministas.
-- **Puntuación encapsulada:** `Manzana` decide elegibilidad y valor; `Partida` acumula. La presentación no calcula puntos ni condiciones de fin.
+- **Puntuación encapsulada:** `Manzana` decide elegibilidad y valor, e informa únicamente los puntos ganados; `Partida` suma esos puntos a su propio total. La presentación no calcula puntos ni condiciones de fin.
 - **Snapshot de reglas:** una partida no cambia sus reglas a mitad de camino. Configurar valores nuevos afecta solo a la siguiente.
 - **Eventos en lugar de observadores acoplados:** la aplicación devuelve los hechos ocurridos y la presentación decide cómo mostrarlos.
 - **Sin sobreingeniería:** no hay repositorios de dominio, servicios de dominio adicionales, Strategy, Visitor ni grafos porque no existe todavía una regla o problema que los justifique.
@@ -234,4 +234,5 @@ La suite se ejecuta con `mvn test` sin arrancar JavaFX. Al cierre de v1.0.0 suma
 
 | Versión | Fecha | Resumen |
 |---|---|---|
+| **1.0.1** | 2026-12-21 | PATCH de aclaración: el tiempo de juego y las pausas pertenecen a la capa de tiempo de la aplicación, con origen en cero para cada partida; `Manzana` informa solo sus puntos y `Partida` acumula el total. No cambian reglas, invariantes, eventos ni comportamiento para el jugador. |
 | **1.0.0** | 2026-12-20 | Primera especificación vigente: reglas +2/+10, meta 500, cinco caídas, 120 s, lluvia aleatoria que adelanta la caída; agregado Partida, intenciones CU-01…07 y eventos EVT-01…06. |

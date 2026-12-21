@@ -13,8 +13,9 @@
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-E76F00?style=flat-square">
   <img alt="JavaFX 21.0.4" src="https://img.shields.io/badge/JavaFX-21.0.4-2F5D45?style=flat-square">
   <img alt="JUnit 5.10.2" src="https://img.shields.io/badge/JUnit-5.10.2-25A162?style=flat-square">
-  <img alt="44 pruebas en verde" src="https://img.shields.io/badge/pruebas-44%20en%20verde-2E8B57?style=flat-square">
-  <img alt="Dominio v1.0.0" src="https://img.shields.io/badge/dominio-v1.0.0-E2A02E?style=flat-square&amp;labelColor=1E3326">
+  <img alt="52 pruebas en verde" src="https://img.shields.io/badge/pruebas-52%20en%20verde-2E8B57?style=flat-square">
+  <img alt="Dominio v1.0.1" src="https://img.shields.io/badge/dominio-v1.0.1-E2A02E?style=flat-square&amp;labelColor=1E3326">
+  <img alt="Versión 1.0.1" src="https://img.shields.io/badge/versi%C3%B3n-1.0.1-1E3326?style=flat-square">
 </p>
 
 <p align="center">
@@ -33,15 +34,15 @@ Detrás de esa mecánica simple hay un ejemplo completo de ingeniería de softwa
 
 - **Reglas sin fugas.** El puntaje, el clima, la victoria, la derrota y el tiempo se deciden en dominio y aplicación. La interfaz solo traduce eventos y gestos.
 - **Valor real de las estructuras.** Un `HashMap<UUID, Manzana>` resuelve la cosecha por identidad y una `PriorityQueue` programa **maduración y caída**. Las entradas obsoletas se descartan perezosamente en lugar de recorrer o reordenar la cola.
-- **Tiempo controlado.** El reloj monotónico es infraestructura; el dominio recibe `ahoraMs` como dato. Las pruebas no esperan ni usan el reloj real.
+- **Tiempo controlado.** `RelojDePartida` inicia en cero para cada juego, excluye las pausas y entrega el tiempo de juego; el dominio recibe `ahoraMs` como dato. Las pruebas no esperan ni usan el reloj real.
 - **Azar inyectable.** La única tirada de clima ocurre en aplicación y puede sustituirse en pruebas para obtener resultados deterministas.
 - **Eventos en vez de acoplamiento.** `EventoJuego` es una interfaz sellada con records inmutables; la presentación reacciona sin que el dominio conozca JavaFX.
-- **Documentación gobernada.** La Especificación de Dominio v1.0.0 es la fuente de verdad y tiene changelog propio. Incluye una versión PDF de 7 páginas para lectura humana.
+- **Documentación gobernada.** La Especificación de Dominio v1.0.1 es la fuente de verdad y tiene changelog propio. Incluye una versión PDF de 8 páginas para lectura humana.
 - **Cero sobreingeniería.** Sin contenedor de dependencias, sin base de datos, sin patrones decorativos. Cada pieza resuelve un problema concreto del juego.
 
 ## Reglas que están en el dominio
 
-| Elemento | Regla v1.0.0 |
+| Elemento | Regla v1.0.1 |
 |---|---|
 | **Manzana verde** | +2 puntos si se cosecha antes de madurar. |
 | **Manzana madura** | +10 puntos. Una manzana aparece verde y madura a los 2 segundos. |
@@ -83,23 +84,37 @@ com.mmdev.cosecha
 |---|---|---|
 | **Dominio** | Qué es una manzana, una partida, una regla, un evento y una transición válida | [`Manzana`](src/main/java/com/mmdev/cosecha/dominio/Manzana.java) · [`Partida`](src/main/java/com/mmdev/cosecha/dominio/Partida.java) · [`ReglasPartida`](src/main/java/com/mmdev/cosecha/dominio/ReglasPartida.java) · [`EventoJuego`](src/main/java/com/mmdev/cosecha/dominio/EventoJuego.java) |
 | **Aplicación** | Orquestar CU-01…CU-07, programar vencimientos y sortear el clima | [`ServicioSimulacionArbol`](src/main/java/com/mmdev/cosecha/aplicacion/ServicioSimulacionArbol.java) · [`FabricaPartida`](src/main/java/com/mmdev/cosecha/aplicacion/FabricaPartida.java) |
-| **Infraestructura** | Aislar el sistema operativo y JavaFX Media; degradar con seguridad | [`RelojMonotonico`](src/main/java/com/mmdev/cosecha/infraestructura/RelojMonotonico.java) · [`ReproductorAudioFX`](src/main/java/com/mmdev/cosecha/infraestructura/ReproductorAudioFX.java) · [`RepositorioPreferencias`](src/main/java/com/mmdev/cosecha/infraestructura/RepositorioPreferencias.java) |
+| **Infraestructura** | Medir el tiempo de juego con inicio y pausas, aislar JavaFX Media y persistir preferencias | [`RelojDePartida`](src/main/java/com/mmdev/cosecha/infraestructura/RelojDePartida.java) · [`ReproductorAudioFX`](src/main/java/com/mmdev/cosecha/infraestructura/ReproductorAudioFX.java) · [`RepositorioPreferencias`](src/main/java/com/mmdev/cosecha/infraestructura/RepositorioPreferencias.java) |
 | **Presentación** | Traducir gestos y fotogramas a casos de uso, y eventos de dominio a UI/audio | [`ControladorJuegoFX`](src/main/java/com/mmdev/cosecha/presentacion/ControladorJuegoFX.java) · [`TableroArbolView`](src/main/java/com/mmdev/cosecha/presentacion/TableroArbolView.java) · [`HudOverlayView`](src/main/java/com/mmdev/cosecha/presentacion/HudOverlayView.java) |
 
-En comparación con Spring Boot: el controlador JavaFX ocupa el lugar de la entrada HTTP, `ServicioSimulacionArbol` el de la capa de servicios y el dominio permanece puro. **No hay un `PartidaRepository`** porque una partida vive en memoria y no se persiste; `RepositorioPreferencias` solo guarda ajustes personales. El análisis completo de patrones, tiempo, configuración y costo de cada estructura está en [ARQUITECTURA.md](docs/arquitectura/ARQUITECTURA.md).
+El controlador JavaFX traduce gestos y fotogramas; `ServicioSimulacionArbol` coordina los casos de uso y el dominio permanece puro. El estado de una partida vive en memoria y no se persiste; `RepositorioPreferencias` solo guarda ajustes personales. El reloj de partida inicia en cero para cada juego y excluye las pausas. El análisis completo de responsabilidades, tiempo, configuración y costo de cada estructura está en [ARQUITECTURA.md](docs/arquitectura/ARQUITECTURA.md).
 
 ## Documentación
 
 | Documento | Qué contiene |
 |---|---|
-| [**Especificación de Dominio — PDF v1.0.0**](docs/dominio/DOMINIO-v1.0.0.pdf) | Documento ilustrado de 7 páginas: reglas, invariantes, estados, casos de uso y eventos. |
+| [**Especificación de Dominio — PDF v1.0.1**](docs/dominio/DOMINIO-v1.0.1.pdf) | Documento ilustrado de 8 páginas: reglas, invariantes, estados, casos de uso y eventos. |
 | [Especificación de Dominio — Markdown](docs/dominio/DOMINIO.md) | Fuente de verdad versionada de la que deriva el PDF. |
 | [Changelog del Dominio](docs/dominio/CHANGELOG-DOMINIO.md) | Evolución semántica independiente de la versión del software. |
-| [Arquitectura e Infraestructura](docs/arquitectura/ARQUITECTURA.md) | Por qué cada capa, patrón y estructura existe; comparación con Spring Boot; tiempo y configuración. |
+| [Arquitectura e Infraestructura](docs/arquitectura/ARQUITECTURA.md) | Responsabilidades por capa, patrones, estructuras, tiempo de juego, configuración y empaquetado. |
 | [Onboarding](docs/operacion/ONBOARDING.md) | Entorno, scripts, mapa del repositorio, ruta de lectura recomendada y verificación manual. |
 | [Reglas para agentes](AGENTS.md) | Límites y convenciones obligatorias para futuras intervenciones asistidas por IA. |
 
 El Markdown es la fuente de verdad. El PDF es un derivado de distribución y no se edita a mano. Los recursos visuales del proyecto están en [`docs/assets`](docs/assets).
+
+## Instalar en Windows
+
+La versión publicada incluye un **instalador para Windows 10/11 de 64 bits** en [GitHub Releases](https://github.com/marcos-moreira-dev/cosecha-al-limite/releases/latest):
+
+**[Descargar CosechaAlLimite-Setup-1.0.1.exe](https://github.com/marcos-moreira-dev/cosecha-al-limite/releases/download/v1.0.1/CosechaAlLimite-Setup-1.0.1.exe)**
+
+- Incluye el runtime Java 21 necesario: **no hace falta instalar JDK ni Maven para jugar**.
+- Se instala por usuario, sin permisos de administrador; permite elegir carpeta y crea accesos directos en Inicio y en el escritorio.
+- Se desinstala desde Configuración → Aplicaciones de Windows.
+- El ejecutable no está firmado con un certificado comercial: Windows puede avisar que el editor es desconocido. La release publica `SHA256SUMS.txt` para verificar la descarga.
+- SHA-256 de este instalador: `1ad9682c3b588af75460e492a17c273f9d0f183ca6d58d3a614a5482173110d5`.
+
+Solo se necesita conexión a Internet para descargarlo. El juego funciona sin conexión y no envía datos.
 
 ## Ejecutar localmente
 
@@ -109,8 +124,9 @@ El Markdown es la fuente de verdad. El PDF es un derivado de distribución y no 
 git clone https://github.com/marcos-moreira-dev/cosecha-al-limite.git
 cd cosecha-al-limite
 
-./scripts/verificar.ps1   # mvn test: 44 pruebas de dominio y aplicación
-./scripts/ejecutar.ps1    # mvn javafx:run: abre el juego
+./scripts/verificar.ps1             # mvn test: 52 pruebas sin abrir ventanas
+./scripts/ejecutar.ps1              # mvn javafx:run: abre el juego
+./scripts/empaquetar-instalador.ps1 # compila y genera el instalador Windows
 ```
 
 Los scripts son atajos para Windows PowerShell. En cualquier sistema con Maven también funcionan directamente:
@@ -125,13 +141,14 @@ mvn javafx:run
 - **Tipografías locales:** Baloo 2 ExtraBold, Nunito Medium y Nunito Bold.
 - **Imágenes:** árbol, pastizal, cielos y manzana base. La maduración se interpola en 21 tonos, preservando hoja y tallo.
 - **Audio:** dos pistas de fondo, ambientes de viento y lluvia, y efectos de interfaz, caída, victoria y derrota.
-- **Pruebas:** 44 pruebas JUnit 5 de dominio y aplicación, sin arrancar JavaFX ni usar esperas reales.
+- **Pruebas:** 52 pruebas JUnit 5 de dominio, aplicación e infraestructura de tiempo, sin arrancar JavaFX ni usar esperas reales.
 - **Compilación:** `maven.compiler.release=21`, UTF-8, Maven limpio.
+- **Distribución:** JAR autocontenido e instalador Windows generado con `jpackage` y WiX Toolset; el script de empaquetado y su huella están en el repositorio.
 - **Recursos visuales:** logo original de MMDevCo y captura real de la escena JavaFX; ambos viven en [`docs/assets`](docs/assets).
 
 ## Estado de la versión
 
-**v1.0.0 — terminada para su propósito educativo.** Implementa Dominio v1.0.0 y las reglas aprobadas. Los cambios futuros deben seguir [AGENTS.md](AGENTS.md): preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
+**v1.0.1 — mantenimiento y distribución.** Corrige el origen del tiempo de cada partida, concentra la suma de puntos en `Partida`, elimina una duplicación en la política de lluvia y añade el instalador Windows. Implementa Dominio v1.0.1, cuyas reglas no cambiaron respecto de 1.0.0. Los cambios futuros deben seguir [AGENTS.md](AGENTS.md): preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
 
 <div align="center">
   <img src="docs/assets/icono-cosecha-al-limite.png" alt="Icono de Cosecha al Límite" width="72">

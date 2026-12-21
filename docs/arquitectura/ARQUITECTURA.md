@@ -1,4 +1,4 @@
-# Arquitectura e infraestructura — Cosecha al Límite v1.0.0
+# Arquitectura e infraestructura — Cosecha al Límite v1.0.1
 
 Este documento explica **cómo está construido** el sistema para hacer realidad el dominio descrito en [`../dominio/DOMINIO.md`](../dominio/DOMINIO.md). Cuando ambos difieran, el dominio manda sobre el significado y este documento debe corregirse.
 
@@ -6,7 +6,8 @@ Este documento explica **cómo está construido** el sistema para hacer realidad
 
 ```text
 com.mmdev.cosecha
-├── MainApp                     punto de entrada JavaFX / composition root
+├── MainApp                     aplicación JavaFX lanzada desde Maven
+├── LanzadorEscritorio          entrada del JAR y del instalador de escritorio
 ├── dominio                     reglas puras; no importa javafx.*
 ├── aplicacion                  casos de uso y estructuras de coordinación
 ├── infraestructura             adaptadores técnicos (reloj, audio, recursos, preferencias)
@@ -18,25 +19,23 @@ com.mmdev.cosecha
 |---|---|---|---|
 | **Dominio** | Qué es una manzana, una partida, una regla, una transición y un hecho | Solo Java estándar | Importar JavaFX, leer archivos, consultar reloj/azar del sistema, mostrar textos |
 | **Aplicación** | Orquestar casos de uso, programar vencimientos, mantener el mapa de manzanas activas | Dominio y Java estándar | Decidir puntos o condiciones de fin; tocar nodos JavaFX |
-| **Infraestructura** | Reloj monotónico, carga de fuentes/imágenes, audio, persistencia de preferencias | Java estándar y JavaFX Media/recursos | Dictar reglas del juego |
+| **Infraestructura** | Tiempo de partida, carga de fuentes/imágenes, audio, persistencia de preferencias | Java estándar y JavaFX Media/recursos | Dictar reglas del juego |
 | **Presentación** | Traducir clics, teclas y fotogramas a casos de uso; traducir eventos a UI/audio | Aplicación, dominio (tipos y constantes) e infraestructura | Decidir clima, puntaje, meta o fin de partida; filtrar reglas |
 
 La infraestructura es técnicamente accesible desde cualquier paquete que la importe, pero **por diseño solo la usan presentación y el composition root**. El dominio no la instancia ni la conoce. La aplicación tampoco necesita JavaFX.
 
-## 2. Relación con las capas típicas de Spring Boot
+## 2. Responsabilidades y colaboración entre capas
 
-En una aplicación Spring Boot de negocio suelen aparecer controller → service → repository → domain. La idea de separar responsabilidades es la misma; aquí cambian los nombres y el mecanismo de entrada porque es un juego de escritorio:
+Cada capa responde a una pregunta distinta y se comunica con las demás mediante tipos explícitos:
 
-| Spring Boot típico | En Cosecha al Límite | Motivo |
+| Capa | Pregunta que responde | Piezas que la realizan |
 |---|---|---|
-| Controlador REST / MVC | `ControladorJuegoFX` + vistas JavaFX | La entrada es un clic, un atajo o un fotograma; no HTTP |
-| Capa de servicios (`@Service`) | `ServicioSimulacionArbol` y `FabricaPartida` | Orquestan casos de uso; no conocen la UI |
-| Dominio rico | `Partida`, `Manzana`, `ReglasPartida`, `EventoJuego` | Reglas e invariantes sin dependencias técnicas |
-| Repositorios (`@Repository`) | `RepositorioPreferencias` para preferencias; **no hay repositorio de partidas** | Solo se persiste configuración del cliente. El estado de una partida vive en memoria y no se guarda |
-| Beans e inyección de Spring | Construcción manual de dependencias | No se necesita contenedor IoC para un juego autocontenido; la fábrica y el controlador actúan como composition root |
-| Transacciones / JPA | No aplica en v1 | No hay base de datos ni agregados persistidos |
+| **Presentación** | ¿Qué ve, pulsa o recibe el jugador y cómo se representa? | `ControladorJuegoFX`, vistas, animaciones, HUD, audio |
+| **Aplicación** | ¿En qué orden se ejecutan los casos de uso y qué estructuras coordinan? | `ServicioSimulacionArbol`, `FabricaPartida` |
+| **Dominio** | ¿Qué es válido, qué significa cada estado y qué hechos ocurren? | `Partida`, `Manzana`, `ReglasPartida`, `Clima`, `EventoJuego` |
+| **Infraestructura** | ¿Cómo se accede al tiempo, archivos, recursos y sonido del sistema? | `RelojDePartida`, `CargadorRecursosFX`, `ReproductorAudioFX`, `RepositorioPreferencias` |
 
-**Repository** es un patrón de acceso a persistencia, no un sinónimo de “clase que guarda datos”. Por eso no inventamos `PartidaRepository` ni `ManzanaRepository`: no existe todavía una necesidad de almacenar y reconstruir agregados.
+La dependencia de conocimiento va de las capas externas hacia el dominio: presentación conoce aplicación, dominio e infraestructura; aplicación conoce dominio; el dominio no conoce a ninguna de las otras tres. La construcción de objetos es manual y explícita para que el flujo sea legible; no hay un contenedor de dependencias. `RepositorioPreferencias` existe porque las preferencias del cliente sí se persisten; las partidas no se almacenan, así que no hay un repositorio de partidas.
 
 ## 3. Flujo de una acción y de un fotograma
 
@@ -45,24 +44,24 @@ En una aplicación Spring Boot de negocio suelen aparecer controller → service
 1. `NodoManzanaFX` captura el clic y notifica el UUID.
 2. `ControladorJuegoFX.cosechar` llama al caso de uso CU-03: `ServicioSimulacionArbol.intentarCosechar(id)`.
 3. El servicio consulta `HashMap<UUID, Manzana>` en O(1) promedio.
-4. `Manzana.intentarCosechar` valida estado, decide puntos y cambia a `COSECHADA`.
-5. `Partida.registrarCosecha` actualiza el puntaje y decide si hay victoria.
+4. `Manzana.intentarCosechar()` valida estado, decide sus puntos y cambia a `COSECHADA`; devuelve solo el resultado propio de la manzana.
+5. `Partida.registrarCosecha` suma esos puntos a su contador y decide si hay victoria.
 6. El servicio devuelve eventos; el controlador actualiza la animación, el sonido y el HUD.
 
 **Fotograma del bucle:**
 
-1. `AnimationTimer` obtiene tiempo real monotónico con `RelojMonotonico`; la presentación lo convierte en tiempo de juego descontando pausas.
+1. El fotograma de `AnimationTimer` consulta `RelojDePartida.transcurridoMs()`; ese reloj ya administra el inicio de la partida y las pausas.
 2. Si corresponde por `intervaloAparicionMs`, pide a la vista una coordenada normalizada del follaje y ejecuta CU-02. La lluvia se sortea dentro de aplicación.
 3. Ejecuta CU-04 `avanzarTick(ahoraMs)`: la aplicación extrae de la cola solo los vencimientos que ya tocan y el dominio decide qué significan.
 4. Traduce los eventos a cambios visuales y sonoros. La presentación no genera hechos de dominio.
 
 ## 4. Tiempo, azar y pausa
 
-- **Tiempo real:** `RelojMonotonico` usa `System.nanoTime()` para evitar saltos por cambio de hora. Es infraestructura.
-- **Tiempo de juego:** el controlador resta el tiempo transcurrido en pausas. El dominio siempre recibe `ahoraMs` como parámetro; nunca llama al reloj del sistema.
+- **Tiempo real:** `RelojDePartida` lee `System.nanoTime()` para evitar saltos por cambio de hora. Las pruebas le inyectan un `LongSupplier` de nanosegundos.
+- **Tiempo de juego:** `RelojDePartida.iniciar()` fija el origen en cero al crear cada partida; `pausar()` y `reanudar()` descuentan únicamente los intervalos en pausa. El dominio siempre recibe `ahoraMs` como parámetro; nunca llama al reloj del sistema. El controlador no resta ni acumula tiempos.
 - **Vencimientos:** cada manzana programa dos entradas inmutables, `MADURACION` y `CAIDA`. Al procesar un tick se aplican **en el instante programado**, no en el instante tardío del fotograma; así un retraso grande no pierde hechos y conserva el orden cronológico.
 - **Azar:** `ServicioSimulacionArbol` recibe un `Random` por constructor. En producción es uno normal; en pruebas se inyecta uno controlado. Solo se usa para decidir el cambio de clima.
-- **Pausa:** `Partida` pasa a `PAUSADA`; el servicio ignora ticks, apariciones y cosechas. El controlador ajusta además el reloj de juego para que el tiempo máximo no se consuma durante la pausa.
+- **Pausa:** `Partida` pasa a `PAUSADA`; el servicio ignora ticks, apariciones y cosechas. `RelojDePartida` congela además el tiempo de juego para que el tiempo máximo no se consuma durante la pausa. Iniciar otra partida descarta el origen y las pausas anteriores.
 
 ## 5. Estructuras de datos y costo
 
@@ -88,9 +87,9 @@ Para una implementación ingenua que recorriera todas las manzanas en cada tick,
 | `Manzana` | Entidad con estado encapsulado | Dominio | Proteger su ciclo de vida e invariantes | No usa patrón State con jerarquía de clases: un enum con transiciones basta |
 | `EventoJuego` | Eventos de dominio como datos inmutables | Dominio → presentación | Desacoplar UI/audio de las reglas | No hay Observer, EventBus ni listeners globales |
 | `FabricaPartida` | Factory simple | Aplicación | Crear una simulación limpia con reglas dadas | No es Singleton y no se necesita Builder |
-| `ResultadoCosecha` | Resultado explícito de operación | Dominio | Distinguir éxito/fracaso y puntos sin excepciones de control de flujo | No es una jerarquía de excepciones |
+| `ResultadoCosecha` | Resultado explícito de operación | Dominio | Distinguir éxito/fracaso e informar los puntos propios de la manzana | No contiene el total de la partida ni es una jerarquía de excepciones |
 | `ServicioSimulacionArbol` | Application Service / orquestador de casos de uso | Aplicación | Coordinar colecciones, tiempo y dominio | No se crearon siete clases `CasoDeUso...`; los CU están documentados y nombrados en métodos |
-| `CargadorRecursosFX`, `ReproductorAudioFX`, etc. | Adaptadores y fachadas sobre APIs técnicas | Infraestructura | Aislar JavaFX Media, fuentes, imágenes y Preferences con degradación segura | No se generalizó un framework de plugins |
+| `CargadorRecursosFX`, `ReproductorAudioFX`, `RelojDePartida`, etc. | Adaptadores y fachadas sobre APIs técnicas | Infraestructura | Aislar tiempo monotónico, JavaFX Media, fuentes, imágenes y Preferences con degradación segura | No se generalizó un framework de plugins |
 | `MainApp`, `ControladorJuegoFX` | Inyección manual / composition root | Presentación | Construir objetos reales y cablearlos | No hay contenedor de dependencias ni singletons globales |
 
 La caché de `CargadorRecursosFX` y la reutilización de un `AudioClip` con distinto tono para cosechar son decisiones técnicas pequeñas y explícitas. Si el proyecto creciera con manzanas doradas, podrían aparecer Strategy/State; si aparecieran consultas históricas o persistencia, aparecerían repositorios. Hoy serían sobreingeniería.
@@ -121,6 +120,6 @@ La caché de `CargadorRecursosFX` y la reutilización de un `AudioClip` con dist
 
 ## 10. Verificación
 
-- `mvn test` ejecuta 44 pruebas de dominio y aplicación sin levantar JavaFX.
+- `mvn test` ejecuta 52 pruebas de dominio, aplicación e infraestructura de tiempo sin levantar JavaFX.
 - La verificación manual de la aplicación se describe en [`../operacion/ONBOARDING.md`](../operacion/ONBOARDING.md): portada, ayuda, partida, pausa, configuración, lluvia, victoria, derrota por caídas, derrota por tiempo y reinicio limpio.
 - Las pruebas no fijan detalles visuales ni tiempos reales de fotograma; esos se revisan manualmente.

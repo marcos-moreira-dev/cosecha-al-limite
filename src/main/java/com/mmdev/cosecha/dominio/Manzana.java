@@ -10,7 +10,8 @@ import java.util.UUID;
  * <p>Ciclo de vida unidireccional: VERDE -> MADURA -> CAIDA, o bien
  * (VERDE | MADURA) -> COSECHADA. Los estados CAIDA y COSECHADA son terminales
  * e inmutables. La entidad no conoce JavaFX, el reloj del sistema ni el puntaje
- * total de la partida: recibe el instante actual y el acumulado como datos.</p>
+ * total de la partida: recibe el instante actual como dato y solo informa lo
+ * que corresponde a su propio ciclo de vida y valor.</p>
  */
 public final class Manzana {
     public static final int PUNTOS_MADURA = 10;
@@ -75,16 +76,13 @@ public final class Manzana {
         return estado;
     }
 
-    public ResultadoCosecha intentarCosechar(int puntajeAcumulado) {
-        if (puntajeAcumulado < 0) {
-            throw new IllegalArgumentException("puntajeAcumulado no puede ser negativo");
-        }
+    public ResultadoCosecha intentarCosechar() {
         if (estado == EstadoManzana.COSECHADA || estado == EstadoManzana.CAIDA) {
-            return new ResultadoCosecha(false, id, 0, puntajeAcumulado);
+            return new ResultadoCosecha(false, id, 0);
         }
         int puntos = (estado == EstadoManzana.MADURA) ? PUNTOS_MADURA : PUNTOS_VERDE;
         estado = EstadoManzana.COSECHADA;
-        return new ResultadoCosecha(true, id, puntos, puntajeAcumulado + puntos);
+        return new ResultadoCosecha(true, id, puntos);
     }
 
     public UUID id() { return id; }

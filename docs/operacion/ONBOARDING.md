@@ -1,4 +1,4 @@
-# Onboarding — Cosecha al Límite v1.0.0
+# Onboarding — Cosecha al Límite v1.0.1
 
 Guía para una persona que llega al repositorio por primera vez. El objetivo es entenderlo y ejecutarlo en pocos minutos; este proyecto es pequeño a propósito.
 
@@ -23,6 +23,7 @@ Desde la raíz del proyecto, en PowerShell:
 ```powershell
 ./scripts/verificar.ps1   # ejecuta mvn test; no abre ventanas
 ./scripts/ejecutar.ps1    # abre el juego con mvn javafx:run
+./scripts/empaquetar-instalador.ps1  # genera el instalador Windows en target/publicacion
 ```
 
 Comandos manuales equivalentes:
@@ -32,7 +33,18 @@ mvn test
 mvn javafx:run
 ```
 
-Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite de v1.0.0 tiene 44 pruebas en dominio y aplicación.
+Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite de v1.0.1 tiene 52 pruebas de dominio, aplicación e infraestructura de tiempo.
+
+## 2.1 Instalar la versión publicada en Windows
+
+El instalador se publica como activo de la release de GitHub en [`../../README.md`](../../README.md) o en la página de releases del repositorio. El archivo se llama `CosechaAlLimite-Setup-1.0.1.exe` y su huella se publica en `SHA256SUMS.txt`.
+
+- **Sistema:** Windows 10/11 de 64 bits. No requiere JDK ni Maven: el instalador incluye un runtime Java 21 reducido.
+- **Instalación:** por usuario, sin permisos de administrador. Permite elegir carpeta y crea accesos directos en el menú Inicio y en el escritorio.
+- **Firma:** el instalador no está firmado con un certificado comercial de código; Windows puede mostrar una advertencia de editor desconocido. Comprobar la huella SHA-256 publicada es una buena práctica antes de ejecutarlo.
+- **Desinstalación:** desde Configuración → Aplicaciones de Windows, buscando «Cosecha al Limite».
+
+Para generar el instalador localmente se necesita JDK 21 con `jpackage`/`jlink`, Maven y WiX Toolset 3.x (`candle` y `light` en `PATH`). El script compila, pasa las pruebas, construye el JAR autocontenido, crea el `.exe` con `jpackage` y escribe el SHA-256 en `target/publicacion/`.
 
 ## 3. Qué hay en la raíz
 
@@ -42,7 +54,7 @@ Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite 
 | `src/main/java` | Código de producción organizado en dominio, aplicación, infraestructura y presentación |
 | `src/main/resources` | CSS, fuentes locales, imágenes y audio |
 | `src/test/java` | Pruebas JUnit de dominio y aplicación |
-| `scripts/` | Atajos reproducibles para verificar y ejecutar en Windows |
+| `scripts/` | Atajos reproducibles para verificar, ejecutar y empaquetar el instalador en Windows |
 | `docs/dominio/` | Especificación de dominio versionada, su changelog y PDF derivado |
 | `docs/arquitectura/` | Explicación de capas, patrones, estructuras, tiempo y configuración |
 | `docs/operacion/` | Este onboarding |
@@ -93,7 +105,7 @@ Toda cifra anterior se puede cambiar en un solo lugar normativo (`ReglasPartida.
 
 1. Iniciar el juego: portada, fuentes y botones legibles; acento de pestañas sin rectángulo naranja.
 2. Abrir «Cómo jugar» y comprobar que las cifras coinciden con la especificación.
-3. Nueva partida: HUD con `0 / 500`, `0 / 5`, clima y tiempo `2:00`; las manzanas pasan de verde a roja.
+3. Esperar unos segundos en la portada, iniciar una partida: el HUD debe comenzar en `2:00`, no con tiempo descontado por la espera; luego `0 / 500`, `0 / 5`, clima y manzanas pasando de verde a roja.
 4. Cosechar una verde y una roja: suman +2 y +10 respectivamente; los puntos y la barra avanzan.
 5. Dejar caer cinco manzanas: derrota por límite de caídas; la pantalla final muestra derrota y puntaje.
 6. Alcanzar 500 puntos: victoria inmediata; la pantalla final muestra victoria y puntaje.
@@ -106,7 +118,7 @@ Toda cifra anterior se puede cambiar en un solo lugar normativo (`ReglasPartida.
 ## 9. Documentación y PDF
 
 - La **fuente de verdad** es Markdown versionado bajo `docs/`.
-- El PDF de dominio es un **derivado de distribución** para lectura humana; vive en `docs/dominio/DOMINIO-v1.0.0.pdf` y no se edita a mano.
+- El PDF de dominio es un **derivado de distribución** para lectura humana; vive en `docs/dominio/DOMINIO-v1.0.1.pdf` y no se edita a mano.
 - Si se cambia el significado del dominio, primero se aprueba y actualiza `DOMINIO.md`, se registra en `CHANGELOG-DOMINIO.md`, se ajustan código y pruebas, y se regenera el PDF.
 
 ## 10. Reglas para contribuir
