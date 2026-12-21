@@ -46,6 +46,7 @@ Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite 
 | `docs/dominio/` | Especificación de dominio versionada, su changelog y PDF derivado |
 | `docs/arquitectura/` | Explicación de capas, patrones, estructuras, tiempo y configuración |
 | `docs/operacion/` | Este onboarding |
+| `docs/assets/` | Logo e icono originales del proyecto y captura real del juego usados en el README |
 | `AGENTS.md` | Reglas obligatorias para asistentes de IA que trabajen en el repositorio |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Convenciones de edición, finales de línea LF y recursos binarios |
 

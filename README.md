@@ -1,38 +1,64 @@
-# Cosecha al Límite
+<div align="center">
+  <img src="docs/assets/logo-cosecha-al-limite.png" alt="Cosecha al Límite — Juego de reflejos · MMDevCo" width="760">
+</div>
 
-Juego educativo de reflejos en **Java 21 + JavaFX 21**, construido para estudiar arquitectura de software, dominio rico, eventos, pruebas y decisiones justificadas sobre estructuras de datos. Implementa la **Especificación de Dominio v1.0.0**.
+<h3 align="center">Reflejos puros, reglas claras y una arquitectura para estudiar.</h3>
 
-> Un árbol, manzanas que maduran y caen, lluvia que apura la caída. El jugador decide entre cosechar verde por poco o esperar a rojo por mucho, antes de que se agoten el tiempo o sus descuidos.
+<p align="center">
+  Juego educativo de reflejos en <strong>Java 21 + JavaFX 21</strong>, construido para estudiar
+  dominio rico, eventos, pruebas y decisiones justificadas sobre estructuras de datos.
+</p>
 
-## Documentación
+<p align="center">
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-E76F00?style=flat-square">
+  <img alt="JavaFX 21.0.4" src="https://img.shields.io/badge/JavaFX-21.0.4-2F5D45?style=flat-square">
+  <img alt="JUnit 5.10.2" src="https://img.shields.io/badge/JUnit-5.10.2-25A162?style=flat-square">
+  <img alt="44 pruebas en verde" src="https://img.shields.io/badge/pruebas-44%20en%20verde-2E8B57?style=flat-square">
+  <img alt="Dominio v1.0.0" src="https://img.shields.io/badge/dominio-v1.0.0-E2A02E?style=flat-square&amp;labelColor=1E3326">
+</p>
 
-| Documento | Contenido |
+<p align="center">
+  <img src="docs/assets/captura-juego.png" alt="Captura real de Cosecha al Límite: partida en curso con 32 puntos, manzanas maduras y verdes bajo un cielo soleado" width="920">
+</p>
+
+<p align="center">
+  <sub>Captura real de la escena JavaFX durante una partida: 32 puntos, clima soleado, manzanas en distintos estados de madurez y HUD de tiempo.</sub>
+</p>
+
+## Un juego pequeño, un sistema completo para estudiar
+
+Cosecha al Límite es deliberadamente breve: aparece una manzana cada 950 ms, madura en 2 segundos y cae a los 6. El jugador elige entre **asegurar pocos puntos** cosechándola verde o **arriesgarse a esperar** el rojo por más puntaje. La lluvia aparece al azar y acorta el margen de reacción.
+
+Detrás de esa mecánica simple hay un ejemplo completo de ingeniería de software que puede leerse de principio a fin:
+
+- **Reglas sin fugas.** El puntaje, el clima, la victoria, la derrota y el tiempo se deciden en dominio y aplicación. La interfaz solo traduce eventos y gestos.
+- **Valor real de las estructuras.** Un `HashMap<UUID, Manzana>` resuelve la cosecha por identidad y una `PriorityQueue` programa **maduración y caída**. Las entradas obsoletas se descartan perezosamente en lugar de recorrer o reordenar la cola.
+- **Tiempo controlado.** El reloj monotónico es infraestructura; el dominio recibe `ahoraMs` como dato. Las pruebas no esperan ni usan el reloj real.
+- **Azar inyectable.** La única tirada de clima ocurre en aplicación y puede sustituirse en pruebas para obtener resultados deterministas.
+- **Eventos en vez de acoplamiento.** `EventoJuego` es una interfaz sellada con records inmutables; la presentación reacciona sin que el dominio conozca JavaFX.
+- **Documentación gobernada.** La Especificación de Dominio v1.0.0 es la fuente de verdad y tiene changelog propio. Incluye una versión PDF de 7 páginas para lectura humana.
+- **Cero sobreingeniería.** Sin contenedor de dependencias, sin base de datos, sin patrones decorativos. Cada pieza resuelve un problema concreto del juego.
+
+## Reglas que están en el dominio
+
+| Elemento | Regla v1.0.0 |
 |---|---|
-| [Especificación de Dominio](docs/dominio/DOMINIO.md) | Fuente de verdad: reglas, invariantes, estados, casos de uso y eventos |
-| [PDF de Dominio v1.0.0](docs/dominio/DOMINIO-v1.0.0.pdf) | Derivado para lectura humana del documento anterior |
-| [Changelog del Dominio](docs/dominio/CHANGELOG-DOMINIO.md) | Evolución del significado, versionada con SemVer propio |
-| [Arquitectura e Infraestructura](docs/arquitectura/ARQUITECTURA.md) | Capas, Spring vs. este proyecto, patrones, `HashMap`/`PriorityQueue`, tiempo, configuración |
-| [Onboarding](docs/operacion/ONBOARDING.md) | Entorno, scripts, mapa del repositorio, ruta de lectura y verificación manual |
-| [Reglas para agentes](AGENTS.md) | Límites y convenciones obligatorias para futuras intervenciones asistidas por IA |
+| **Manzana verde** | +2 puntos si se cosecha antes de madurar. |
+| **Manzana madura** | +10 puntos. Una manzana aparece verde y madura a los 2 segundos. |
+| **Caída** | A los 6 segundos desde la aparición, si nadie la cosechó. La lluvia puede adelantarla. |
+| **Aparición** | Cada 950 ms. La dificultad es estática durante toda la partida. |
+| **Victoria** | Alcanzar 500 puntos. |
+| **Derrota** | Al quinto descuido o al agotarse 120 segundos sin alcanzar la meta. |
+| **Lluvia** | Cada manzana nueva da 8 % de probabilidad de alternar el clima. Al llover, las manzanas afectadas caen 600 ms antes. No altera maduración ni puntaje. |
+| **Final** | La pantalla final muestra únicamente resultado, motivo en lenguaje natural y puntaje. |
 
-El Markdown versionado es la fuente de verdad. El PDF se regenera a partir de él y no se edita a mano.
+La configuración permite preparar meta, máximo de caídas y probabilidad de cambio climático para la **siguiente** partida. La partida activa conserva su snapshot de reglas.
 
-## Reglas del juego
-
-- **Verde:** +2 puntos. **Madura:** +10 puntos.
-- Una manzana tarda **2 segundos** en madurar y **6 segundos** en caer desde que aparece.
-- Aparece una manzana nueva cada **950 ms**; la dificultad es estática.
-- **Victoria:** alcanzar **500 puntos**.
-- **Derrota:** llegar a **5 caídas** sin cosechar o agotar **120 segundos** sin alcanzar la meta.
-- **Lluvia:** con probabilidad **8 %** por cada aparición, el clima se alterna entre soleado y lluvia. Al llover, las manzanas activas y las que nacen bajo la lluvia caen **600 ms antes**. No cambia la maduración ni el puntaje y volver a soleado no devuelve el tiempo perdido.
-- La pantalla final comunica únicamente victoria o derrota, el motivo en lenguaje natural y el puntaje.
-
-Las reglas configurables desde la interfaz (meta, máximo de caídas y probabilidad de cambio climático) preparan la **siguiente** partida. La partida activa conserva su snapshot.
-
-## Atajos
+## Controles
 
 | Entrada | Acción |
 |---|---|
+| Clic en manzana | Intentar cosecharla |
 | `P` / `Esc` | Pausar o reanudar |
 | `M` | Silenciar o activar audio |
 | `F1` | Abrir o cerrar la ayuda |
@@ -40,56 +66,75 @@ Las reglas configurables desde la interfaz (meta, máximo de caídas y probabili
 | `Ctrl+,` | Configuración |
 | `Ctrl+Q` | Salir |
 
-La música de fondo alterna automáticamente entre sus pistas; el jugador controla volúmenes, silencio y densidad visual de lluvia.
+La música de fondo alterna automáticamente entre sus pistas; la persona que juega controla volúmenes, silencio y densidad visual de la lluvia.
 
-## Arquitectura en una vista
+## Arquitectura por capas
 
 ```text
-src/main/java/com/mmdev/cosecha/
-├── MainApp.java                 arranque JavaFX y carga de fuentes
-├── dominio/                     reglas puras, sin javafx.*
-│   ├── Manzana                  entidad con identidad, estados e invariantes
-│   ├── Partida                  agregado de progreso (puntaje, caídas, clima, fin)
-│   ├── ReglasPartida            value object inmutable y validado
-│   ├── Clima, EstadoPartida, EstadoManzana, MotivoFinPartida
-│   ├── EventoJuego              sealed interface + records de eventos
-│   └── ResultadoCosecha
-├── aplicacion/
-│   ├── ServicioSimulacionArbol  casos de uso, HashMap + PriorityQueue, clima
-│   └── FabricaPartida           creación limpia de partidas
-├── infraestructura/
-│   ├── RelojMonotonico          System.nanoTime()
-│   ├── PreferenciasCliente / RepositorioPreferencias
-│   ├── CargadorRecursosFX       caché y degradación segura
-│   └── ReproductorAudioFX       música, ambientes y SFX con liberación
-└── presentacion/                JavaFX: controlador, vistas, overlays y componentes ui
+com.mmdev.cosecha
+├── MainApp                  punto de entrada JavaFX y composición manual
+├── dominio                  reglas puras, sin javafx.*
+├── aplicacion               casos de uso y coordinación del tiempo y las colecciones
+├── infraestructura          reloj, audio, recursos y preferencias locales
+└── presentacion             JavaFX: vistas, controlador y componentes visuales
 ```
 
-- `dominio` y `aplicacion` se prueban con JUnit 5 sin levantar JavaFX.
-- La aplicación programa **maduración y caída** en una cola de prioridad; un tick normal solo procesa vencimientos, sin recorrer todas las manzanas. Las entradas obsoletas se descartan perezosamente y el `HashMap<UUID, Manzana>` resuelve cada cosecha por identidad.
-- La presentación traduce eventos y gestos; no decide clima, puntaje ni final. Los detalles y trade-offs están en [ARQUITECTURA.md](docs/arquitectura/ARQUITECTURA.md).
+| Capa | Responsabilidad | Piezas para empezar a leer |
+|---|---|---|
+| **Dominio** | Qué es una manzana, una partida, una regla, un evento y una transición válida | [`Manzana`](src/main/java/com/mmdev/cosecha/dominio/Manzana.java) · [`Partida`](src/main/java/com/mmdev/cosecha/dominio/Partida.java) · [`ReglasPartida`](src/main/java/com/mmdev/cosecha/dominio/ReglasPartida.java) · [`EventoJuego`](src/main/java/com/mmdev/cosecha/dominio/EventoJuego.java) |
+| **Aplicación** | Orquestar CU-01…CU-07, programar vencimientos y sortear el clima | [`ServicioSimulacionArbol`](src/main/java/com/mmdev/cosecha/aplicacion/ServicioSimulacionArbol.java) · [`FabricaPartida`](src/main/java/com/mmdev/cosecha/aplicacion/FabricaPartida.java) |
+| **Infraestructura** | Aislar el sistema operativo y JavaFX Media; degradar con seguridad | [`RelojMonotonico`](src/main/java/com/mmdev/cosecha/infraestructura/RelojMonotonico.java) · [`ReproductorAudioFX`](src/main/java/com/mmdev/cosecha/infraestructura/ReproductorAudioFX.java) · [`RepositorioPreferencias`](src/main/java/com/mmdev/cosecha/infraestructura/RepositorioPreferencias.java) |
+| **Presentación** | Traducir gestos y fotogramas a casos de uso, y eventos de dominio a UI/audio | [`ControladorJuegoFX`](src/main/java/com/mmdev/cosecha/presentacion/ControladorJuegoFX.java) · [`TableroArbolView`](src/main/java/com/mmdev/cosecha/presentacion/TableroArbolView.java) · [`HudOverlayView`](src/main/java/com/mmdev/cosecha/presentacion/HudOverlayView.java) |
 
-## Recursos locales
+En comparación con Spring Boot: el controlador JavaFX ocupa el lugar de la entrada HTTP, `ServicioSimulacionArbol` el de la capa de servicios y el dominio permanece puro. **No hay un `PartidaRepository`** porque una partida vive en memoria y no se persiste; `RepositorioPreferencias` solo guarda ajustes personales. El análisis completo de patrones, tiempo, configuración y costo de cada estructura está en [ARQUITECTURA.md](docs/arquitectura/ARQUITECTURA.md).
 
-Todo se carga desde el classpath, sin depender de recursos remotos:
+## Documentación
 
-- **Tipografías:** `fonts/Baloo2-ExtraBold.ttf`, `fonts/Nunito-Medium.ttf`, `fonts/Nunito-Bold.ttf`.
-- **Imágenes:** `assets/images/` — árbol, pastizal, cielos y manzana base; la maduración se interpola en 21 tonos.
-- **Audio:** `assets/audio/` — dos pistas de fondo, ambientes de viento/lluvia y efectos de menú, caída, victoria y derrota.
+| Documento | Qué contiene |
+|---|---|
+| [**Especificación de Dominio — PDF v1.0.0**](docs/dominio/DOMINIO-v1.0.0.pdf) | Documento ilustrado de 7 páginas: reglas, invariantes, estados, casos de uso y eventos. |
+| [Especificación de Dominio — Markdown](docs/dominio/DOMINIO.md) | Fuente de verdad versionada de la que deriva el PDF. |
+| [Changelog del Dominio](docs/dominio/CHANGELOG-DOMINIO.md) | Evolución semántica independiente de la versión del software. |
+| [Arquitectura e Infraestructura](docs/arquitectura/ARQUITECTURA.md) | Por qué cada capa, patrón y estructura existe; comparación con Spring Boot; tiempo y configuración. |
+| [Onboarding](docs/operacion/ONBOARDING.md) | Entorno, scripts, mapa del repositorio, ruta de lectura recomendada y verificación manual. |
+| [Reglas para agentes](AGENTS.md) | Límites y convenciones obligatorias para futuras intervenciones asistidas por IA. |
 
-## Entorno y ejecución
+El Markdown es la fuente de verdad. El PDF es un derivado de distribución y no se edita a mano. Los recursos visuales del proyecto están en [`docs/assets`](docs/assets).
 
-- JDK 21 (Eclipse Temurin), Maven, JavaFX 21.0.4, JUnit 5.10.2.
-- Compilación reproducible con `<maven.compiler.release>21</maven.compiler.release>` y UTF-8 sin BOM.
-- Sin `module-info.java` en v1.0.0.
+## Ejecutar localmente
+
+**Requisitos:** JDK 21 y Maven. JavaFX 21.0.4 se resuelve desde Maven; las fuentes, imágenes y audio ya están en el repositorio.
 
 ```powershell
-./scripts/verificar.ps1   # mvn test: 44 pruebas de dominio y aplicacion
+git clone https://github.com/marcos-moreira-dev/cosecha-al-limite.git
+cd cosecha-al-limite
+
+./scripts/verificar.ps1   # mvn test: 44 pruebas de dominio y aplicación
 ./scripts/ejecutar.ps1    # mvn javafx:run: abre el juego
 ```
 
-También funcionan directamente `mvn test` y `mvn javafx:run` desde la raíz.
+Los scripts son atajos para Windows PowerShell. En cualquier sistema con Maven también funcionan directamente:
+
+```bash
+mvn test
+mvn javafx:run
+```
+
+## Recursos y verificación
+
+- **Tipografías locales:** Baloo 2 ExtraBold, Nunito Medium y Nunito Bold.
+- **Imágenes:** árbol, pastizal, cielos y manzana base. La maduración se interpola en 21 tonos, preservando hoja y tallo.
+- **Audio:** dos pistas de fondo, ambientes de viento y lluvia, y efectos de interfaz, caída, victoria y derrota.
+- **Pruebas:** 44 pruebas JUnit 5 de dominio y aplicación, sin arrancar JavaFX ni usar esperas reales.
+- **Compilación:** `maven.compiler.release=21`, UTF-8, Maven limpio.
+- **Recursos visuales:** logo original de MMDevCo y captura real de la escena JavaFX; ambos viven en [`docs/assets`](docs/assets).
 
 ## Estado de la versión
 
-**v1.0.0 — terminada para su propósito educativo.** Implementa Dominio v1.0.0. Los cambios futuros deben seguir `AGENTS.md`: preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
+**v1.0.0 — terminada para su propósito educativo.** Implementa Dominio v1.0.0 y las reglas aprobadas. Los cambios futuros deben seguir [AGENTS.md](AGENTS.md): preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
+
+<div align="center">
+  <img src="docs/assets/icono-cosecha-al-limite.png" alt="Icono de Cosecha al Límite" width="72">
+  <br>
+  <sub><strong>Cosecha al Límite</strong> · Hecho con cuidado por MMDevCo</sub>
+</div>
