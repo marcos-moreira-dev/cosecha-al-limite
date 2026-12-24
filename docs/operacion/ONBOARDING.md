@@ -1,4 +1,4 @@
-# Onboarding — Cosecha al Límite v1.0.1
+# Onboarding — Cosecha al Límite v1.1.0
 
 Guía para una persona que llega al repositorio por primera vez. El objetivo es entenderlo y ejecutarlo en pocos minutos; este proyecto es pequeño a propósito.
 
@@ -33,11 +33,11 @@ mvn test
 mvn javafx:run
 ```
 
-Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite de v1.0.1 tiene 52 pruebas de dominio, aplicación e infraestructura de tiempo.
+Las pruebas deben terminar en verde sin levantar el toolkit de JavaFX. La suite de v1.1.0 tiene 52 pruebas de dominio, aplicación e infraestructura de tiempo.
 
 ## 2.1 Instalar la versión publicada en Windows
 
-El instalador se publica como activo de la release de GitHub en [`../../README.md`](../../README.md) o en la página de releases del repositorio. El archivo se llama `CosechaAlLimite-Setup-1.0.1.exe` y su huella se publica en `SHA256SUMS.txt`.
+El instalador se publica como activo de la release de GitHub en [`../../README.md`](../../README.md) o en la página de releases del repositorio. El archivo se llama `CosechaAlLimite-Setup-1.1.0.exe` y su huella se publica en `SHA256SUMS.txt`.
 
 - **Sistema:** Windows 10/11 de 64 bits. No requiere JDK ni Maven: el instalador incluye un runtime Java 21 reducido.
 - **Instalación:** por usuario, sin permisos de administrador. Permite elegir carpeta y crea accesos directos en el menú Inicio y en el escritorio.
@@ -58,7 +58,7 @@ Para generar el instalador localmente se necesita JDK 21 con `jpackage`/`jlink`,
 | `docs/dominio/` | Especificación de dominio versionada, su changelog y PDF derivado |
 | `docs/arquitectura/` | Explicación de capas, patrones, estructuras, tiempo y configuración |
 | `docs/operacion/` | Este onboarding |
-| `docs/assets/` | Logo e icono originales del proyecto y captura real del juego usados en el README |
+| `docs/assets/` | Logo e icono originales del proyecto, retrato del autor y captura real del juego usados en el README |
 | `AGENTS.md` | Reglas obligatorias para asistentes de IA que trabajen en el repositorio |
 | `.editorconfig`, `.gitattributes`, `.gitignore` | Convenciones de edición, finales de línea LF y recursos binarios |
 
@@ -112,7 +112,7 @@ Toda cifra anterior se puede cambiar en un solo lugar normativo (`ReglasPartida.
 7. Configurar una meta baja para probar la derrota por tiempo: a los 120 s sin meta aparece derrota por tiempo agotado.
 8. Pausar: el tiempo del HUD se congela y no caen manzanas; reanudar continúa.
 9. Esperar lluvia o subir temporalmente la probabilidad de cambio climático: el cielo se oscurece, suena el ambiente y las manzanas caen antes.
-10. «Acerca de»: solo información del juego y su versión, sin términos de implementación.
+10. «Acerca de»: abrir desde **Ayuda → Acerca de** y comprobar que aparecen el retrato, la semblanza de Marcos, la presentación del proyecto y la versión 1.1.0. No deben aparecer nombres de la empresa, tecnologías ni detalles de implementación.
 11. Cerrar y reabrir: los volúmenes y la densidad de lluvia se conservan; las reglas vuelven a los valores normales predeterminados.
 
 ## 9. Documentación y PDF

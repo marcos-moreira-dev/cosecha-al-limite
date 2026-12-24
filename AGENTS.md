@@ -1,6 +1,6 @@
 # Reglas del proyecto — Cosecha al Límite
 
-Estas instrucciones aplican a cualquier persona o agente de IA que modifique este repositorio. Complementan las instrucciones globales del usuario; el propietario del producto es Marcos (MMDevCo).
+Estas instrucciones aplican a cualquier persona o agente de IA que modifique este repositorio. Complementan las instrucciones globales del usuario; el propietario del producto es Marcos Moreira y este es un proyecto personal.
 
 ## Fuentes de verdad y permiso de cambio
 
@@ -32,6 +32,7 @@ Estas instrucciones aplican a cualquier persona o agente de IA que modifique est
 ## Interfaz y lenguaje
 
 - Todo texto visible habla al jugador de acciones, estado o ayuda. No mostrar nombres de patrones, estructuras de datos, frameworks, capas ni explicaciones de cómo se programó.
+- **Identidad personal:** no usar marcas ni referencias de la empresa en la interfaz, «Acerca de», README, logo, documentación de usuario ni metadatos del instalador. El autor visible es Marcos Moreira.
 - La pantalla final muestra solo resultado, motivo en lenguaje natural y puntaje; no añadir historial, cuentas ni estadísticas persistentes sin aprobación.
 - Modificar textos de UI es distinto de modificar reglas; aun así, mantener consistencia con el tono y la ayuda.
 

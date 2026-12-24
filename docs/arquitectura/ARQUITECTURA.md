@@ -1,4 +1,4 @@
-# Arquitectura e infraestructura — Cosecha al Límite v1.0.1
+# Arquitectura e infraestructura — Cosecha al Límite v1.1.0
 
 Este documento explica **cómo está construido** el sistema para hacer realidad el dominio descrito en [`../dominio/DOMINIO.md`](../dominio/DOMINIO.md). Cuando ambos difieran, el dominio manda sobre el significado y este documento debe corregirse.
 
@@ -115,6 +115,7 @@ La caché de `CargadorRecursosFX` y la reutilización de un `AudioClip` con dist
 
 - La UI se compone con `BorderPane`, `StackPane`, `Pane`, `Canvas` y controles JavaFX. `NodoManzanaFX` compone un nodo visual alrededor de la identidad de una manzana; no hereda de la entidad de dominio.
 - Los textos visibles hablan de cosechar, madurar, tiempo, lluvia, victoria o derrota. No mencionan capas, estructuras de datos ni frameworks.
+- «Acerca de» presenta al autor y al proyecto en lenguaje de jugador. La vista reutiliza el diálogo estilizado y muestra el retrato local; si la imagen no estuviera disponible, conserva un respaldo con iniciales.
 - La pantalla final muestra solo resultado, motivo en lenguaje natural y puntaje. No hay récords ni historial.
 - La estética y los textos pueden cambiar sin tocar dominio mientras respeten las reglas.
 

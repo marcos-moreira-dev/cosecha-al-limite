@@ -5,7 +5,7 @@
 | **Dominio** | Cosecha al Límite: juego lúdico de reflejos y cosecha |
 | **Versión del dominio** | **1.0.1** |
 | **Fecha de vigencia** | 2026-12-20 |
-| **Estado** | Vigente y aprobada por Marcos (MMDevCo) |
+| **Estado** | Vigente y aprobada por Marcos Moreira |
 | **Implementado por** | Cosecha al Límite `1.0.1` |
 | **Fuente de verdad** | Este archivo Markdown versionado |
 | **Derivado para humanos** | `DOMINIO-v1.0.1.pdf` (generado desde este documento) |

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/logo-cosecha-al-limite.png" alt="Cosecha al Límite — Juego de reflejos · MMDevCo" width="760">
+  <img src="docs/assets/logo-cosecha-al-limite.png" alt="Cosecha al Límite — Juego de reflejos · Proyecto personal de Marcos Moreira" width="760">
 </div>
 
 <h3 align="center">Reflejos puros, reglas claras y una arquitectura para estudiar.</h3>
@@ -15,7 +15,7 @@
   <img alt="JUnit 5.10.2" src="https://img.shields.io/badge/JUnit-5.10.2-25A162?style=flat-square">
   <img alt="52 pruebas en verde" src="https://img.shields.io/badge/pruebas-52%20en%20verde-2E8B57?style=flat-square">
   <img alt="Dominio v1.0.1" src="https://img.shields.io/badge/dominio-v1.0.1-E2A02E?style=flat-square&amp;labelColor=1E3326">
-  <img alt="Versión 1.0.1" src="https://img.shields.io/badge/versi%C3%B3n-1.0.1-1E3326?style=flat-square">
+  <img alt="Versión 1.1.0" src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-1E3326?style=flat-square">
 </p>
 
 <p align="center">
@@ -106,13 +106,13 @@ El Markdown es la fuente de verdad. El PDF es un derivado de distribución y no 
 
 La versión publicada incluye un **instalador para Windows 10/11 de 64 bits** en [GitHub Releases](https://github.com/marcos-moreira-dev/cosecha-al-limite/releases/latest):
 
-**[Descargar CosechaAlLimite-Setup-1.0.1.exe](https://github.com/marcos-moreira-dev/cosecha-al-limite/releases/download/v1.0.1/CosechaAlLimite-Setup-1.0.1.exe)**
+**[Descargar CosechaAlLimite-Setup-1.1.0.exe](https://github.com/marcos-moreira-dev/cosecha-al-limite/releases/download/v1.1.0/CosechaAlLimite-Setup-1.1.0.exe)**
 
 - Incluye el runtime Java 21 necesario: **no hace falta instalar JDK ni Maven para jugar**.
 - Se instala por usuario, sin permisos de administrador; permite elegir carpeta y crea accesos directos en Inicio y en el escritorio.
 - Se desinstala desde Configuración → Aplicaciones de Windows.
 - El ejecutable no está firmado con un certificado comercial: Windows puede avisar que el editor es desconocido. La release publica `SHA256SUMS.txt` para verificar la descarga.
-- SHA-256 de este instalador: `1ad9682c3b588af75460e492a17c273f9d0f183ca6d58d3a614a5482173110d5`.
+- SHA-256 de este instalador: `1f1ba62e4c5f2e8b4e30d924f8d8d06c7f4b9e2b6e36d5850123fc8f69521d73`.
 
 Solo se necesita conexión a Internet para descargarlo. El juego funciona sin conexión y no envía datos.
 
@@ -144,14 +144,30 @@ mvn javafx:run
 - **Pruebas:** 52 pruebas JUnit 5 de dominio, aplicación e infraestructura de tiempo, sin arrancar JavaFX ni usar esperas reales.
 - **Compilación:** `maven.compiler.release=21`, UTF-8, Maven limpio.
 - **Distribución:** JAR autocontenido e instalador Windows generado con `jpackage` y WiX Toolset; el script de empaquetado y su huella están en el repositorio.
-- **Recursos visuales:** logo original de MMDevCo y captura real de la escena JavaFX; ambos viven en [`docs/assets`](docs/assets).
+- **Recursos visuales:** logo original del proyecto, retrato de Marcos Moreira, captura de la sección «Acerca de» y captura real de la escena JavaFX; todos viven en [`docs/assets`](docs/assets).
+
+## Sobre el autor
+
+<img src="docs/assets/marcos-moreira.jpg" alt="Retrato de Marcos Moreira" width="210" align="right">
+
+**Marcos Alejandro Moreira Merino** es desarrollador de software. Trabaja con Java, Python, TypeScript y desarrollo web, y disfruta convertir ideas en productos claros, útiles y bien cuidados.
+
+**Cosecha al Límite** es su proyecto personal: una idea sencilla llevada hasta una experiencia completa, con reglas fáciles de entender, una interfaz cuidada y documentación abierta para estudiar cómo está hecha. La misma presentación está disponible dentro del juego, en **Ayuda → Acerca de**.
+
+<sub>Guayaquil, Ecuador · GitHub: [@marcos-moreira-dev](https://github.com/marcos-moreira-dev)</sub>
+
+<br clear="right">
+
+<p align="center">
+  <img src="docs/assets/captura-acerca-de.png" alt="Sección Acerca de: retrato y semblanza de Marcos Moreira y presentación de Cosecha al Límite" width="760">
+</p>
 
 ## Estado de la versión
 
-**v1.0.1 — mantenimiento y distribución.** Corrige el origen del tiempo de cada partida, concentra la suma de puntos en `Partida`, elimina una duplicación en la política de lluvia y añade el instalador Windows. Implementa Dominio v1.0.1, cuyas reglas no cambiaron respecto de 1.0.0. Los cambios futuros deben seguir [AGENTS.md](AGENTS.md): preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
+**v1.1.0 — identidad personal y «Acerca de».** Estrena una sección «Acerca de» con retrato, semblanza de Marcos y presentación del proyecto. Retira la marca empresarial del juego, del logo, del README y del instalador. Mantiene intactas las reglas de Dominio v1.0.1 y las 52 pruebas. Los cambios futuros deben seguir [AGENTS.md](AGENTS.md): preservar las invariantes, actualizar documentación y pruebas, reutilizar componentes existentes y no añadir complejidad sin justificarla.
 
 <div align="center">
   <img src="docs/assets/icono-cosecha-al-limite.png" alt="Icono de Cosecha al Límite" width="72">
   <br>
-  <sub><strong>Cosecha al Límite</strong> · Hecho con cuidado por MMDevCo</sub>
+  <sub><strong>Cosecha al Límite</strong> · Proyecto personal de Marcos Moreira</sub>
 </div>

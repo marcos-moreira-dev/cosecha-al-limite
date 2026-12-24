@@ -37,12 +37,12 @@ try {
         --type exe `
         --name $nombreProducto `
         --app-version $version `
-        --vendor 'MMDevCo' `
-        --copyright 'Copyright (c) 2026 MMDevCo' `
+        --vendor 'Marcos Moreira' `
+        --copyright 'Copyright (c) 2026 Marcos Moreira' `
         --description 'Juego de reflejos para cosechar manzanas antes de que caigan' `
         --win-dir-chooser `
         --win-menu `
-        --win-menu-group 'MMDevCo' `
+        --win-menu-group 'Cosecha al Limite' `
         --win-shortcut `
         --win-per-user-install `
         --win-upgrade-uuid '9e7ab249-3f76-4fbc-bb45-b68e33a7eb08' `

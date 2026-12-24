@@ -13,17 +13,10 @@ import com.mmdev.cosecha.infraestructura.RelojDePartida;
 import com.mmdev.cosecha.infraestructura.RepositorioPreferencias;
 import com.mmdev.cosecha.infraestructura.ReproductorAudioFX;
 import com.mmdev.cosecha.presentacion.ui.BotonJuego;
-import com.mmdev.cosecha.presentacion.ui.DialogoEstilizado;
-import com.mmdev.cosecha.presentacion.ui.IconosSVG;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.util.HashMap;
@@ -38,8 +31,6 @@ import java.util.UUID;
  * la victoria, la derrota y el tiempo pertenecen al dominio y a aplicación.
  */
 public final class ControladorJuegoFX {
-    private static final String VERSION_APLICACION = "1.0.1";
-
     private final EscenaPrincipalView vista;
     private final FabricaPartida fabrica = new FabricaPartida();
     private final RelojDePartida reloj = new RelojDePartida();
@@ -323,31 +314,7 @@ public final class ControladorJuegoFX {
 
     private void mostrarAcercaDe() {
         Window owner = vista.nodo().getScene() != null ? vista.nodo().getScene().getWindow() : null;
-        Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Acerca de — Cosecha al Límite");
-        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().add(cerrar);
-
-        DialogoEstilizado.aplicarTema(
-                dialog, owner, recursos, IconosSVG.INFO,
-                "Cosecha al Límite",
-                "Versión " + VERSION_APLICACION + " · MMDevCo"
-        );
-
-        Label texto = new Label(
-                "Un juego de reflejos sobre cosechar manzanas antes de que caigan.\n\n"
-                        + "Recoger una manzana verde da pocos puntos; esperar a que madure da muchos más, "
-                        + "pero el tiempo corre y la lluvia puede hacerlas caer antes.\n\n"
-                        + "Hecho para disfrutar y para aprender cómo se construye un pequeño sistema de software."
-        );
-        texto.setWrapText(true);
-        texto.setMaxWidth(390);
-        texto.getStyleClass().add("texto-resumen");
-        VBox box = new VBox(8, texto);
-        box.setStyle("-fx-padding: 18 22 18 22;");
-        dialog.getDialogPane().setContent(box);
-        DialogoEstilizado.estilizarBotones(dialog.getDialogPane());
-        dialog.showAndWait();
+        AcercaDeDialogView.mostrar(owner, recursos);
     }
 
     private void salirAplicacion() {

@@ -453,6 +453,133 @@
   -fx-text-fill: #24392a;
 }
 
+/* --------------------- Acerca de: autor y proyecto ------------------ */
+.acerca-contenido {
+  -fx-background-color: #f8f2e4;
+  -fx-padding: 14 24 12 24;
+  -fx-alignment: top-left;
+}
+
+.acerca-autor {
+  -fx-background-color: linear-gradient(to bottom, #2d523c, #1b3526);
+  -fx-background-radius: 18;
+  -fx-border-color: rgba(226, 175, 90, 0.72);
+  -fx-border-radius: 18;
+  -fx-border-width: 1;
+  -fx-padding: 12 16 12 16;
+  -fx-effect: dropshadow(gaussian, rgba(12, 29, 19, 0.32), 18, 0.14, 0, 7);
+}
+
+.acerca-sobrelinea {
+  -fx-font-size: 10px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #a86b17;
+}
+
+.acerca-autor .acerca-sobrelinea {
+  -fx-text-fill: #e9bb65;
+}
+
+.acerca-marco-foto {
+  -fx-background-color: linear-gradient(to bottom right, #f5cb71, #c88c2a);
+  -fx-background-radius: 16;
+  -fx-padding: 3;
+  -fx-effect: dropshadow(gaussian, rgba(8, 20, 12, 0.42), 12, 0.15, 0, 4);
+}
+
+.acerca-iniciales {
+  -fx-pref-width: 148;
+  -fx-pref-height: 155;
+  -fx-alignment: center;
+  -fx-font-family: "Baloo 2 ExtraBold", "Baloo 2", "Nunito", sans-serif;
+  -fx-font-size: 46px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #1b3526;
+}
+
+.acerca-nombre {
+  -fx-font-family: "Baloo 2 ExtraBold", "Baloo 2", "Nunito", sans-serif;
+  -fx-font-size: 22px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #fdf9f0;
+}
+
+.acerca-rol {
+  -fx-font-size: 12.5px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #f0c874;
+  -fx-line-spacing: 1;
+}
+
+.acerca-biografia {
+  -fx-font-size: 12px;
+  -fx-text-fill: rgba(253, 249, 240, 0.90);
+  -fx-line-spacing: 1;
+}
+
+.acerca-dato-personal {
+  -fx-font-size: 10.5px;
+  -fx-font-weight: bold;
+  -fx-text-fill: rgba(253, 249, 240, 0.66);
+  -fx-line-spacing: 1;
+  -fx-padding: 2 0 0 0;
+}
+
+.acerca-proyecto {
+  -fx-padding: 3 0 2 0;
+}
+
+.acerca-titulo {
+  -fx-font-family: "Baloo 2 ExtraBold", "Baloo 2", "Nunito", sans-serif;
+  -fx-font-size: 25px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #1b3122;
+  -fx-line-spacing: -2;
+}
+
+.acerca-texto {
+  -fx-font-size: 13.5px;
+  -fx-text-fill: #33493b;
+  -fx-line-spacing: 4;
+}
+
+.acerca-dato {
+  -fx-background-color: rgba(255, 255, 255, 0.58);
+  -fx-background-radius: 12;
+  -fx-border-color: rgba(180, 143, 80, 0.40);
+  -fx-border-radius: 12;
+  -fx-border-width: 1;
+  -fx-padding: 6 8 6 8;
+}
+
+.acerca-dato-valor {
+  -fx-font-family: "Baloo 2 ExtraBold", "Baloo 2", "Nunito", sans-serif;
+  -fx-font-size: 18px;
+  -fx-font-weight: 800;
+  -fx-text-fill: #265f2e;
+}
+
+.acerca-dato-etiqueta {
+  -fx-font-size: 10.5px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #657367;
+}
+
+.acerca-proposito {
+  -fx-font-size: 12.5px;
+  -fx-text-fill: #425547;
+  -fx-line-spacing: 3;
+  -fx-border-color: transparent transparent transparent #d49a38;
+  -fx-border-width: 0 0 0 3;
+  -fx-padding: 2 0 2 12;
+}
+
+.acerca-pie {
+  -fx-font-size: 11px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #7a6950;
+}
+
 /* Pestañas (TabPane) — elimina el rectángulo naranja de foco por defecto de JavaFX */
 .tab-pane-juego .tab-header-area {
   -fx-padding: 8 12 0 12;
